@@ -125,8 +125,8 @@ async fn test_flush_on_shutdown() -> Result<()> {
         count_data.statistic_values,
         Some(
             StatisticSet::builder()
-                .sample_count(1.0)
-                .sum(200.0)
+                .sample_count(2.0)
+                .sum(300.0)
                 .maximum(200.0)
                 .minimum(100.0)
                 .build()

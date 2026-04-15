@@ -176,6 +176,8 @@ struct Gauge {
     maximum: f64,
     minimum: f64,
     current: f64,
+    sum: f64,
+    count: u64,
 }
 
 struct Collector {
@@ -499,6 +501,8 @@ fn accept_datum(
                     gauge.current = gauge_value.update_value(gauge.current);
                     gauge.maximum = gauge.maximum.max(gauge.current);
                     gauge.minimum = gauge.minimum.min(gauge.current);
+                    gauge.sum += gauge.current;
+                    gauge.count += 1;
                 }
                 None => {
                     let value = gauge_value.update_value(0.0);
@@ -506,6 +510,8 @@ fn accept_datum(
                         current: value,
                         maximum: value,
                         minimum: value,
+                        sum: value,
+                        count: 1,
                     });
                 }
             }
@@ -692,15 +698,17 @@ impl Collector {
                 }
 
                 if let Some(Gauge {
-                    current,
                     minimum,
                     maximum,
+                    sum,
+                    count,
+                    ..
                 }) = gauge
                 {
-                    // Gauges only submit the current value and the max and min
+                    // Gauges submit the sum of values, max, min, and the number of updates
                     let statistic_set = StatisticSet::builder()
-                        .sample_count(1.0)
-                        .sum(current)
+                        .sample_count(count as f64)
+                        .sum(sum)
                         .maximum(maximum)
                         .minimum(minimum)
                         .build();
